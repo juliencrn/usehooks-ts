@@ -9,22 +9,26 @@ import type { BaseHook, SidebarNavItem } from '@/types'
 type DocsSidebarNavProps = {
   items: SidebarNavItem[]
   hooks: BaseHook[]
+  mobile?: boolean
 }
 
-export function LeftSidebar(props: DocsSidebarNavProps) {
+export function LeftSidebar({ items, hooks, mobile }: DocsSidebarNavProps) {
   const pathname = usePathname()
-  const items = [
-    ...props.items,
-    { title: 'Hooks', items: props.hooks.map(mapHookToNavLink) },
+  const sections = [
+    ...items,
+    { title: 'Hooks', items: hooks.map(mapHookToNavLink) },
   ]
 
-  if (!items.length) {
-    return null
-  }
-
   return (
-    <aside className="fixed top-16 z-30 hidden h-[calc(100vh-4rem-1px)] w-full shrink-0 overflow-y-auto border-r py-6 pr-2 md:sticky md:block lg:py-10">
-      {items.map((item, index) => (
+    <nav
+      aria-label="Documentation"
+      className={
+        mobile
+          ? undefined
+          : 'sticky top-16 z-30 hidden h-[calc(100vh-4rem-1px)] w-full shrink-0 overflow-y-auto border-r py-6 pr-2 md:block lg:py-10'
+      }
+    >
+      {sections.map((item, index) => (
         <div key={index} className={'pb-8'}>
           <h4 className="mb-1 rounded-md px-2 py-1 text-sm font-medium">
             {item.title}
@@ -34,7 +38,7 @@ export function LeftSidebar(props: DocsSidebarNavProps) {
           ) : null}
         </div>
       ))}
-    </aside>
+    </nav>
   )
 }
 
@@ -51,6 +55,7 @@ function NavItems({ items, pathname }: NavItemsProps) {
           <Link
             key={index}
             href={item.href}
+            aria-current={pathname === item.href ? 'page' : undefined}
             className={cn(
               'flex w-full items-center rounded-md p-2 hover:underline',
               {

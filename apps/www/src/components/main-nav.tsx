@@ -1,12 +1,10 @@
 'use client'
 
-import * as React from 'react'
-
 import Link from 'next/link'
 import { useSelectedLayoutSegment } from 'next/navigation'
 
 import { MobileNav } from '@/components/mobile-nav'
-import { Close, Logo } from '@/components/ui/icons'
+import { Logo } from '@/components/ui/icons'
 import { siteConfig } from '@/config/site'
 import { cn } from '@/lib/utils'
 import type { MainNavItem } from '@/types'
@@ -18,7 +16,6 @@ type MainNavProps = {
 
 export function MainNav({ items, children }: MainNavProps) {
   const segment = useSelectedLayoutSegment()
-  const [showMobileMenu, setShowMobileMenu] = React.useState<boolean>(false)
 
   return (
     <div className="flex gap-6 md:gap-10">
@@ -47,18 +44,7 @@ export function MainNav({ items, children }: MainNavProps) {
           ))}
         </nav>
       ) : null}
-      <button
-        className="flex items-center space-x-2 md:hidden"
-        onClick={() => {
-          setShowMobileMenu(!showMobileMenu)
-        }}
-      >
-        {showMobileMenu ? <Close /> : <Logo />}
-        <span className="font-bold">Menu</span>
-      </button>
-      {showMobileMenu && items && (
-        <MobileNav items={items}>{children}</MobileNav>
-      )}
+      <MobileNav items={items ?? []}>{children}</MobileNav>
     </div>
   )
 }
