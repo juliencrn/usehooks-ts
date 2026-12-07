@@ -33,7 +33,7 @@
   },
   "devDependencies": {
     "@changesets/cli": "^2.27.1",
-    "@turbo/gen": "^1.12.4",
+    "@turbo/gen": "^2.0.0",
     "@t3-oss/env-core": "^0.9.2",
     "all-contributors-cli": "^6.26.1",
     "algoliasearch": "^4.22.1",
