@@ -32,7 +32,7 @@
     "typescript": "^5.3.3"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.27.1",
+    "@changesets/cli": "^3.0.0",
     "@turbo/gen": "^1.12.4",
     "@t3-oss/env-core": "^0.9.2",
     "all-contributors-cli": "^6.26.1",
