@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import type { RefObject } from 'react'
 
-import { useEventListener } from '../useEventListener'
+import { useIsomorphicLayoutEffect } from '../useIsomorphicLayoutEffect'
 
 /**
  * Custom hook that tracks whether a DOM element is being hovered over.
@@ -22,16 +22,33 @@ export function useHover<T extends HTMLElement = HTMLElement>(
   elementRef: RefObject<T>,
 ): boolean {
   const [value, setValue] = useState<boolean>(false)
+  const [element, setElement] = useState<T | null>(null)
 
-  const handleMouseEnter = () => {
-    setValue(true)
-  }
-  const handleMouseLeave = () => {
-    setValue(false)
-  }
+  useIsomorphicLayoutEffect(() => {
+    if (elementRef.current !== element) {
+      setElement(elementRef.current)
+      setValue(false)
+    }
+  })
 
-  useEventListener('mouseenter', handleMouseEnter, elementRef)
-  useEventListener('mouseleave', handleMouseLeave, elementRef)
+  useIsomorphicLayoutEffect(() => {
+    if (!element) return
+
+    const handleMouseEnter = () => {
+      setValue(true)
+    }
+    const handleMouseLeave = () => {
+      setValue(false)
+    }
+
+    element.addEventListener('mouseenter', handleMouseEnter)
+    element.addEventListener('mouseleave', handleMouseLeave)
+
+    return () => {
+      element.removeEventListener('mouseenter', handleMouseEnter)
+      element.removeEventListener('mouseleave', handleMouseLeave)
+    }
+  }, [element])
 
   return value
 }
