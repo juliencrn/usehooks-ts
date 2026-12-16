@@ -107,4 +107,21 @@ describe('useDebounceCallback()', () => {
     // The callback should be invoked immediately after flushing
     expect(debouncedCallback).toHaveBeenCalled()
   })
+
+  it('should cancel the pending call on unmount', () => {
+    const delay = 500
+    const callback = vitest.fn()
+    const { result, unmount } = renderHook(() =>
+      useDebounceCallback(callback, delay),
+    )
+
+    act(() => {
+      result.current('argument')
+    })
+
+    unmount()
+    vitest.advanceTimersByTime(delay)
+
+    expect(callback).not.toHaveBeenCalled()
+  })
 })
