@@ -58,12 +58,7 @@ export function useCountdown({
   intervalMs = 1000,
   isIncrement = false,
 }: CountdownOptions): [number, CountdownControllers] {
-  const {
-    count,
-    increment,
-    decrement,
-    reset: resetCounter,
-  } = useCounter(countStart)
+  const { count, setCount, reset: resetCounter } = useCounter(countStart)
 
   /*
    * Note: used to control the useInterval
@@ -89,12 +84,10 @@ export function useCountdown({
       return
     }
 
-    if (isIncrement) {
-      increment()
-    } else {
-      decrement()
-    }
-  }, [count, countStop, decrement, increment, isIncrement, stopCountdown])
+    setCount(current =>
+      current === countStop ? current : current + (isIncrement ? 1 : -1),
+    )
+  }, [count, countStop, isIncrement, setCount, stopCountdown])
 
   useInterval(countdownCallback, isCountdownRunning ? intervalMs : null)
 

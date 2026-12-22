@@ -117,6 +117,30 @@ describe('useCountdown()', () => {
     expect(result.current[0]).toBe(30)
   })
 
+  it.each([false, true])(
+    'should stop at the target when ticks are batched (increment: %s)',
+    isIncrement => {
+      const { result } = renderHook(() =>
+        useCountdown({
+          countStart: isIncrement ? 0 : 2,
+          countStop: isIncrement ? 2 : 0,
+          isIncrement,
+        }),
+      )
+
+      act(result.current[1].startCountdown)
+      act(() => {
+        vitest.advanceTimersByTime(3000)
+      })
+      expect(result.current[0]).toBe(isIncrement ? 2 : 0)
+
+      act(() => {
+        vitest.advanceTimersByTime(1000)
+      })
+      expect(result.current[0]).toBe(isIncrement ? 2 : 0)
+    },
+  )
+
   it('should stop countdown', () => {
     const { result } = renderHook(() =>
       useCountdown({ countStart: 60, intervalMs: 1000 }),
