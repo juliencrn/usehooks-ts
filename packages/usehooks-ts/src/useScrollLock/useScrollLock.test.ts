@@ -112,4 +112,25 @@ describe('useScrollLock()', () => {
     unmount()
     expect(document.body.style.paddingRight).toBe('')
   })
+
+  it.each([0, 12, 12.5, 0.25])(
+    'should preserve %s pixels of existing padding during width reflow',
+    padding => {
+      const target = document.createElement('div')
+
+      target.style.paddingRight = `${padding}px`
+      Object.defineProperty(target, 'offsetWidth', { value: 100 })
+      Object.defineProperty(target, 'scrollWidth', { value: 85 })
+      document.body.appendChild(target)
+
+      const { unmount } = renderHook(() =>
+        useScrollLock({ lockTarget: target }),
+      )
+
+      expect(target.style.paddingRight).toBe(`${15 + padding}px`)
+      unmount()
+      expect(target.style.paddingRight).toBe(`${padding}px`)
+      target.remove()
+    },
+  )
 })
